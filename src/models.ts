@@ -1,11 +1,11 @@
 
-export type UserRole = "ADMIN" | "TEACHER" | "STUDENT";
+export type UserRole = "ADMIN" | "ANALYST" | "PASSENGER";
 
-export type StudentStatus = "ACTIVE" | "INACTIVE" | "GRADUATED";
+export type FlightStatus = "SCHEDULED" | "DELAYED" | "CANCELLED" | "DEPARTED";
 
-export type CourseStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+export type RouteStatus = "ACTIVE" | "SEASONAL" | "SUSPENDED";
 
-export type EnrollmentStatus = "ENROLLED" | "COMPLETED" | "CANCELLED";
+export type DelayRisk = "LOW" | "MEDIUM" | "HIGH";
 
 export interface User {
   id: number;
@@ -15,30 +15,42 @@ export interface User {
   createdAt: string;
 }
 
-export interface Student {
+export interface Flight {
   id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone?: string;
-  status: StudentStatus;
+  flightNumber: string;
+  airline: string;
+  routeId: number;
+  scheduledDeparture: string;
+  gate?: string;
+  status: FlightStatus;
   readonly createdAt: string;
 }
 
-export interface Course {
+export interface Route {
   id: number;
-  title: string;
-  description: string;
-  priceKgs: number;
-  teacherId: number;
-  status: CourseStatus;
+  origin: string;
+  destination: string;
+  distanceKm: number;
+  seatsPerWeek: number;
+  status: RouteStatus;
   readonly createdAt: string;
 }
 
-export interface Enrollment {
+// Прогноз задержки рейса (результат работы AI-модели)
+export interface DelayForecast {
   id: number;
-  studentId: number;
-  courseId: number;
-  enrolledAt: string;
-  status: EnrollmentStatus;
+  flightId: number;
+  delayProbability: number;
+  expectedDelayMin: number;
+  risk: DelayRisk;
+  generatedAt: string;
+}
+
+// Прогноз загрузки направления на неделю
+export interface LoadForecast {
+  id: number;
+  routeId: number;
+  weekStart: string;
+  forecastLoadPercent: number;
+  recommendation: string;
 }

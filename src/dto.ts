@@ -1,35 +1,40 @@
 
 import type {
   User,
-  Student,
-  Course,
-  Enrollment
+  Flight,
+  Route,
+  DelayForecast,
+  LoadForecast
 } from "./models";
 
-export type CreateStudentDto = Omit<
-  Student,
+export type CreateFlightDto = Omit<
+  Flight,
   "id" | "createdAt"
 >;
 
-export type UpdateStudentDto = Partial<CreateStudentDto>;
+export type UpdateFlightDto = Partial<CreateFlightDto>;
 
-export type StudentResponse = Student;
+export type FlightResponse = Flight;
 
-export type CreateCourseDto = Omit<
-  Course,
+export type CreateRouteDto = Omit<
+  Route,
   "id" | "createdAt"
 >;
 
-export type UpdateCourseDto = Partial<CreateCourseDto>;
+export type UpdateRouteDto = Partial<CreateRouteDto>;
 
-export type CourseResponse = Course;
+export type RouteResponse = Route;
 
-export type CreateEnrollmentDto = Pick<
-  Enrollment,
-  "studentId" | "courseId"
+// Клиент запрашивает прогноз только по рейсу,
+// остальные поля рассчитывает сервер
+export type CreateDelayForecastDto = Pick<
+  DelayForecast,
+  "flightId"
 >;
 
-export type EnrollmentResponse = Enrollment;
+export type DelayForecastResponse = DelayForecast;
+
+export type LoadForecastResponse = LoadForecast;
 
 export type UserResponse = Omit<User, "passwordHash">;
 

@@ -1,16 +1,19 @@
 
 import type {
   User,
-  Student,
-  Course,
-  Enrollment
+  Flight,
+  Route,
+  DelayForecast,
+  DelayRisk,
+  LoadForecast
 } from "./models";
 
 import type {
   UserResponse,
-  StudentResponse,
-  CourseResponse,
-  EnrollmentResponse,
+  FlightResponse,
+  RouteResponse,
+  DelayForecastResponse,
+  LoadForecastResponse,
   Paginated
 } from "./dto";
 
@@ -23,46 +26,73 @@ export function toUserResponse(user: User): UserResponse {
   };
 }
 
-export function toStudentResponse(
-  student: Student
-): StudentResponse {
+export function toFlightResponse(
+  flight: Flight
+): FlightResponse {
   return {
-    id: student.id,
-    firstName: student.firstName,
-    lastName: student.lastName,
-    email: student.email,
-    ...(student.phone !== undefined
-      ? { phone: student.phone }
+    id: flight.id,
+    flightNumber: flight.flightNumber,
+    airline: flight.airline,
+    routeId: flight.routeId,
+    scheduledDeparture: flight.scheduledDeparture,
+    ...(flight.gate !== undefined
+      ? { gate: flight.gate }
       : {}),
-    status: student.status,
-    createdAt: student.createdAt
+    status: flight.status,
+    createdAt: flight.createdAt
   };
 }
 
-export function toCourseResponse(
-  course: Course
-): CourseResponse {
+export function toRouteResponse(
+  route: Route
+): RouteResponse {
   return {
-    id: course.id,
-    title: course.title,
-    description: course.description,
-    priceKgs: course.priceKgs,
-    teacherId: course.teacherId,
-    status: course.status,
-    createdAt: course.createdAt
+    id: route.id,
+    origin: route.origin,
+    destination: route.destination,
+    distanceKm: route.distanceKm,
+    seatsPerWeek: route.seatsPerWeek,
+    status: route.status,
+    createdAt: route.createdAt
   };
 }
 
-export function toEnrollmentResponse(
-  enrollment: Enrollment
-): EnrollmentResponse {
+export function toDelayForecastResponse(
+  forecast: DelayForecast
+): DelayForecastResponse {
   return {
-    id: enrollment.id,
-    studentId: enrollment.studentId,
-    courseId: enrollment.courseId,
-    enrolledAt: enrollment.enrolledAt,
-    status: enrollment.status
+    id: forecast.id,
+    flightId: forecast.flightId,
+    delayProbability: forecast.delayProbability,
+    expectedDelayMin: forecast.expectedDelayMin,
+    risk: forecast.risk,
+    generatedAt: forecast.generatedAt
   };
+}
+
+export function toLoadForecastResponse(
+  forecast: LoadForecast
+): LoadForecastResponse {
+  return {
+    id: forecast.id,
+    routeId: forecast.routeId,
+    weekStart: forecast.weekStart,
+    forecastLoadPercent: forecast.forecastLoadPercent,
+    recommendation: forecast.recommendation
+  };
+}
+
+// Уровень риска по ожидаемой задержке (так же считает REST API и AI-сервис)
+export function getDelayRisk(expectedDelayMin: number): DelayRisk {
+  if (expectedDelayMin < 15) {
+    return "LOW";
+  }
+
+  if (expectedDelayMin < 45) {
+    return "MEDIUM";
+  }
+
+  return "HIGH";
 }
 
 export function paginate<T>(

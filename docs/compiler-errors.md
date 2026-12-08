@@ -5,31 +5,31 @@
 
 **Код:**
 ```typescript
-const price: number = "3000";
+const delayMin: number = "45";
 ```
 
-**Причина:** строка присвоена переменной типа `number`.
+**Причина:** строка присвоена переменной типа `number`; при сравнении с порогами риска такая задержка обрабатывалась бы неверно.
 
 **Исправление:**
 ```typescript
-const price: number = 3000;
+const delayMin: number = 45;
 ```
 
 ## 2. Ошибка отсутствующего свойства
 
 **Код:**
 ```typescript
-const student = { firstName: "Aigerim" };
-console.log(student.lastName);
+const flight = { flightNumber: "KR501" };
+console.log(flight.airline);
 ```
 
-**Причина:** свойство `lastName` отсутствует в типе объекта.
+**Причина:** свойство `airline` отсутствует в типе объекта.
 
 **Исправление:**
 ```typescript
-const student = {
-  firstName: "Aigerim",
-  lastName: "Asanova"
+const flight = {
+  flightNumber: "KR501",
+  airline: "Ала-Тоо Эйр"
 };
 ```
 
@@ -37,18 +37,18 @@ const student = {
 
 **Код:**
 ```typescript
-const student = students.find(s => s.id === 99);
-console.log(student.firstName);
+const flight = flights.find(f => f.id === 99);
+console.log(flight.flightNumber);
 ```
 
 **Причина:** метод `find` может вернуть `undefined`.
 
 **Исправление:**
 ```typescript
-const student = students.find(s => s.id === 99);
+const flight = flights.find(f => f.id === 99);
 
-if (student) {
-  console.log(student.firstName);
+if (flight) {
+  console.log(flight.flightNumber);
 }
 ```
 
@@ -56,7 +56,7 @@ if (student) {
 
 **Код:**
 ```typescript
-student.createdAt = "2026-10-01T09:00:00Z";
+flight.createdAt = "2026-12-01T09:00:00Z";
 ```
 
 **Причина:** свойство `createdAt` доступно только для чтения.
@@ -67,14 +67,14 @@ student.createdAt = "2026-10-01T09:00:00Z";
 
 **Код:**
 ```typescript
-const status: StudentStatus = "BLOCKED";
+const status: FlightStatus = "LANDED";
 ```
 
-**Причина:** значение `BLOCKED` не входит в объединение `StudentStatus`.
+**Причина:** значение `LANDED` не входит в объединение `FlightStatus`.
 
 **Исправление:**
 ```typescript
-const status: StudentStatus = "ACTIVE";
+const status: FlightStatus = "DEPARTED";
 ```
 
 ## 6. Работа с ИИ: проверка DTO
@@ -89,6 +89,14 @@ const status: StudentStatus = "ACTIVE";
 
 **Запрос:** реализовать безопасную проверку JSON без доверия входным данным.
 
-**Результат:** применены `unknown`, `try/catch` и функция `isStudentResponse`.
+**Результат:** применены `unknown`, `try/catch` и функция `isFlightResponse`.
 
 **Проверка:** `npm run check` и `npm run dev` завершились успешно.
+
+## 8. Работа с ИИ: проверка прогноза от нейросети
+
+**Запрос:** описать тип прогноза задержки так, чтобы клиент не принимал некорректный ответ AI-модели.
+
+**Результат:** добавлены интерфейс `DelayForecast`, тип `DelayRisk` и функция `isDelayForecastResponse`, которая проверяет те же ограничения, что Pydantic-схема `FlightDelayForecast` в AI-сервисе: вероятность от 0 до 1 и задержка от 0 до 1440 минут.
+
+**Проверка:** в выводе `npm run dev` прогноз с `delayProbability: 1.5` и с `expectedDelayMin: -10` отклоняется со статусом 422.
